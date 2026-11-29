@@ -7,7 +7,8 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { hasPermission, getPermissions } from '@/lib/auth/rbac'
-import type { UserRole, Permission } from '@/lib/auth/rbac'
+import type { Permission } from '@/lib/auth/rbac'
+import type { UserRole } from '@/types/database'
 import { NextRequest } from 'next/server'
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
@@ -151,13 +152,13 @@ describe('POST /api/applications/[id]/decisions — analyst can create decision'
     const { getUser } = await import('@/lib/auth/session')
     vi.mocked(getUser).mockResolvedValue(makeUser('analyst'))
 
-    const sourceId = '00000000-0000-0000-0000-000000000001'
-    const appId = '00000000-0000-0000-0000-000000000002'
-    const invId = '00000000-0000-0000-0000-000000000003'
+    const sourceId = 'a1b2c3d4-e5f6-4a7b-8c9d-000000000001'
+    const appId = 'a1b2c3d4-e5f6-4a7b-8c9d-000000000002'
+    const invId = 'a1b2c3d4-e5f6-4a7b-8c9d-000000000003'
 
     const appRow = { id: appId, investigation_id: invId, status: 'under_review' }
     const sourceRow = { id: sourceId }
-    const decisionRow = { id: '00000000-0000-0000-0000-000000000004', decision_type: 'approve' }
+    const decisionRow = { id: 'a1b2c3d4-e5f6-4a7b-8c9d-000000000004', decision_type: 'approve' }
 
     const { createClient } = await import('@/lib/supabase/server')
     let callCount = 0
@@ -207,11 +208,11 @@ describe('POST /api/applications/[id]/decisions — analyst can create decision'
 
     const { POST } = await import('@/app/api/applications/[id]/decisions/route')
     const req = makeRequest(
-      'http://localhost:3000/api/applications/00000000-0000-0000-0000-000000000002/decisions',
+      'http://localhost:3000/api/applications/a1b2c3d4-e5f6-4a7b-8c9d-000000000002/decisions',
       'POST',
-      { decision_type: 'approve', rationale: 'test', source_id: '00000000-0000-0000-0000-000000000001' }
+      { decision_type: 'approve', rationale: 'test', source_id: 'a1b2c3d4-e5f6-4a7b-8c9d-000000000001' }
     )
-    const res = await POST(req, { params: Promise.resolve({ id: '00000000-0000-0000-0000-000000000002' }) })
+    const res = await POST(req, { params: Promise.resolve({ id: 'a1b2c3d4-e5f6-4a7b-8c9d-000000000002' }) })
     expect(res.status).toBe(403)
   })
 })
@@ -227,11 +228,11 @@ describe('PATCH /api/screening/hits/[id] — screening:review permission', () =>
 
     const { PATCH } = await import('@/app/api/screening/hits/[id]/route')
     const req = makeRequest(
-      'http://localhost:3000/api/screening/hits/00000000-0000-0000-0000-000000000001',
+      'http://localhost:3000/api/screening/hits/a1b2c3d4-e5f6-4a7b-8c9d-000000000001',
       'PATCH',
       { disposition: 'confirmed', review_rationale: 'Confirmed match via official sanctions list' }
     )
-    const res = await PATCH(req, { params: Promise.resolve({ id: '00000000-0000-0000-0000-000000000001' }) })
+    const res = await PATCH(req, { params: Promise.resolve({ id: 'a1b2c3d4-e5f6-4a7b-8c9d-000000000001' }) })
     expect(res.status).toBe(403)
   })
 
@@ -240,7 +241,7 @@ describe('PATCH /api/screening/hits/[id] — screening:review permission', () =>
     vi.mocked(getUser).mockResolvedValue(makeUser('analyst'))
 
     const { createClient } = await import('@/lib/supabase/server')
-    const hitId = '00000000-0000-0000-0000-000000000001'
+    const hitId = 'a1b2c3d4-e5f6-4a7b-8c9d-000000000001'
     const mockClient = {
       from: vi.fn((table: string) => {
         const builder = buildMockClient()
@@ -248,8 +249,8 @@ describe('PATCH /api/screening/hits/[id] — screening:review permission', () =>
           builder.maybeSingle = vi.fn(() => Promise.resolve({
             data: {
               id: hitId,
-              result_id: '00000000-0000-0000-0000-000000000002',
-              screening_results: { investigation_id: '00000000-0000-0000-0000-000000000003' },
+              result_id: 'a1b2c3d4-e5f6-4a7b-8c9d-000000000002',
+              screening_results: { investigation_id: 'a1b2c3d4-e5f6-4a7b-8c9d-000000000003' },
             },
             error: null,
           }))

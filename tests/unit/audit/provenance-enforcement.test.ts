@@ -81,7 +81,7 @@ describe('Zod — createDecisionSchema', () => {
     const result = createDecisionSchema.safeParse({
       decision_type: 'approve',
       rationale: 'Too short',
-      source_id: '00000000-0000-0000-0000-000000000001',
+      source_id: 'a1b2c3d4-e5f6-4a7b-8c9d-000000000001',
     })
     expect(result.success).toBe(false)
     if (!result.success) {
@@ -94,7 +94,7 @@ describe('Zod — createDecisionSchema', () => {
     const result = createDecisionSchema.safeParse({
       decision_type: 'approve',
       rationale: 'Fully vetted counterparty with clean screening results',
-      source_id: '00000000-0000-0000-0000-000000000001',
+      source_id: 'a1b2c3d4-e5f6-4a7b-8c9d-000000000001',
     })
     expect(result.success).toBe(true)
   })
@@ -104,7 +104,7 @@ describe('Zod — createDecisionSchema', () => {
       const result = createDecisionSchema.safeParse({
         decision_type: dt,
         rationale: 'Fully vetted counterparty with clean screening results',
-        source_id: '00000000-0000-0000-0000-000000000001',
+        source_id: 'a1b2c3d4-e5f6-4a7b-8c9d-000000000001',
       })
       expect(result.success).toBe(true)
     }
@@ -120,9 +120,9 @@ describe('POST /api/applications/[id]/decisions — cross-org source returns INV
     const { getUser } = await import('@/lib/auth/session')
     vi.mocked(getUser).mockResolvedValue(makeUser('analyst', 'org-a'))
 
-    const appId = '00000000-0000-0000-0000-000000000002'
-    const invId = '00000000-0000-0000-0000-000000000003'
-    const crossOrgSourceId = '00000000-0000-0000-0000-000000000099'
+    const appId = 'a1b2c3d4-e5f6-4a7b-8c9d-000000000002'
+    const invId = 'a1b2c3d4-e5f6-4a7b-8c9d-000000000003'
+    const crossOrgSourceId = 'a1b2c3d4-e5f6-4a7b-8c9d-000000000099'
 
     const { createClient } = await import('@/lib/supabase/server')
     const mockClient = {
@@ -189,7 +189,7 @@ describe('Zod — upsertEddSchema', () => {
     const result = upsertEddSchema.safeParse({
       status: 'completed',
       risk_factors: { pep: 'low', sanctions: 'low' },
-      source_id: '00000000-0000-0000-0000-000000000001',
+      source_id: 'a1b2c3d4-e5f6-4a7b-8c9d-000000000001',
     })
     expect(result.success).toBe(true)
   })
@@ -256,7 +256,7 @@ describe('POST /api/investigations/[id]/edd — source_id required on completion
     const { getUser } = await import('@/lib/auth/session')
     vi.mocked(getUser).mockResolvedValue(makeUser('analyst'))
 
-    const invId = '00000000-0000-0000-0000-000000000001'
+    const invId = 'a1b2c3d4-e5f6-4a7b-8c9d-000000000001'
 
     const { createClient } = await import('@/lib/supabase/server')
     const mockClient = {
@@ -290,8 +290,8 @@ describe('POST /api/investigations/[id]/edd — source_id required on completion
     const { getUser } = await import('@/lib/auth/session')
     vi.mocked(getUser).mockResolvedValue(makeUser('analyst'))
 
-    const invId = '00000000-0000-0000-0000-000000000001'
-    const sourceId = '00000000-0000-0000-0000-000000000002'
+    const invId = 'a1b2c3d4-e5f6-4a7b-8c9d-000000000001'
+    const sourceId = 'a1b2c3d4-e5f6-4a7b-8c9d-000000000002'
 
     const { createClient } = await import('@/lib/supabase/server')
     const eddRow = { id: 'edd-1', investigation_id: invId, status: 'completed', risk_factors: {} }
@@ -300,6 +300,10 @@ describe('POST /api/investigations/[id]/edd — source_id required on completion
         const b = buildEmptyClient()
         if (table === 'investigations') {
           b.maybeSingle = vi.fn(() => Promise.resolve({ data: { id: invId }, error: null }))
+        }
+        if (table === 'sources') {
+          // Source belongs to caller's org — org check passes
+          b.maybeSingle = vi.fn(() => Promise.resolve({ data: { id: sourceId }, error: null }))
         }
         if (table === 'edd_assessments') {
           b.single = vi.fn(() => Promise.resolve({ data: eddRow, error: null }))

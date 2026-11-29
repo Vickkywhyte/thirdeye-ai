@@ -47,6 +47,18 @@ export function handleApiError(error: unknown): NextResponse {
     )
   }
 
+  // Plain Error objects thrown with Object.assign (e.g. validateUUID)
+  if (
+    error instanceof Error &&
+    typeof (error as unknown as Record<string, unknown>).statusCode === 'number'
+  ) {
+    const e = error as Error & { statusCode: number; code?: string }
+    return NextResponse.json(
+      { error: e.message, code: e.code ?? 'ERROR' },
+      { status: e.statusCode },
+    )
+  }
+
   console.error('[API Error]', error)
 
   return NextResponse.json(

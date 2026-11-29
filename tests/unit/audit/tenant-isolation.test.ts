@@ -25,11 +25,11 @@ vi.mock('next/server', async (importOriginal) => {
 
 // ─── constants ────────────────────────────────────────────────────────────────
 
-const ORG_A = 'aaaaaaaa-0000-0000-0000-000000000000'
-const ORG_B = 'bbbbbbbb-0000-0000-0000-000000000000'
-const INV_A = 'aaaaaaaa-0000-0000-0000-000000000001'
-const APP_A = 'aaaaaaaa-0000-0000-0000-000000000002'
-const EDD_INV_A = 'aaaaaaaa-0000-0000-0000-000000000003'
+const ORG_A = 'a0000001-0000-4000-8000-000000000001'
+const ORG_B = 'b0000002-0000-4000-8000-000000000002'
+const INV_A = 'c0000003-0000-4000-8000-000000000003'
+const APP_A = 'd0000004-0000-4000-8000-000000000004'
+const EDD_INV_A = 'e0000005-0000-4000-8000-000000000005'
 
 function userA(role = 'analyst' as const) {
   return { id: 'user-a', email: 'a@org-a.com', role, orgId: ORG_A, fullName: 'User A' }
